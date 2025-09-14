@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📺 Projector View - QuizMaster Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --pastel-pink: #FFB3D9; --pastel-blue: #B3D9FF; --pastel-green: #B3FFD9; --pastel-yellow: #FFD9B3; }
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #6B21A8 0%, #EC4899 50%, #F59E0B 100%); background-size: 400% 400%; animation: gradientShift 15s ease infinite; color: white; }
+        @keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        .glass-card { background: rgba(0, 0, 0, 0.2); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        #timer-bar { transition: width 0.2s linear; background: linear-gradient(90deg, var(--pastel-green), var(--pastel-yellow)); }
+        .leaderboard-item { transition: all 0.5s ease-in-out; }
+        .score-change { animation: flash-green 0.8s; }
+        @keyframes flash-green { 0% { background-color: var(--pastel-green); color: #111; } 100% { background-color: transparent; color: white; } }
+        .question-enter { animation: slide-in 0.5s ease-out; }
+        @keyframes slide-in { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="connection-section" class="flex items-center justify-center min-h-screen">
+        <div class="glass-card rounded-3xl p-12 text-center max-w-2xl mx-auto"><h2 class="text-4xl font-bold mb-6">Connect to Quiz Room</h2><div class="flex gap-4"><input type="text" id="projector-room-code" placeholder="ROOM CODE" class="flex-1 p-4 rounded-xl bg-black/20 text-center text-2xl tracking-widest" maxlength="6"><button onclick="connectToRoom()" class="bg-pink-500 font-bold p-4 rounded-xl text-xl">📡 Connect</button></div></div>
+    </div>
+    <div id="game-view" class="hidden">
+        <div id="waiting-section" class="flex items-center justify-center min-h-screen">
+            <div class="glass-card rounded-3xl p-16 text-center"><div id="display-room-code" class="text-8xl font-black mb-8">----</div><h2 class="text-4xl font-bold">Waiting for host to start...</h2><div id="lobby-players" class="flex flex-wrap justify-center gap-4 mt-8"></div></div>
+        </div>
+        <div id="quiz-section" class="hidden grid grid-cols-12 gap-6 p-6 min-h-screen">
+            <div class="col-span-8 flex flex-col">
+                <div class="glass-card rounded-2xl p-6 flex justify-between items-center"><h2 class="text-2xl font-bold">Question <span id="current-q-num">1</span>/<span id="total-q-num">10</span></h2><div class="text-4xl font-black" id="timer-display">7</div></div>
+                <div id="question-content" class="glass-card rounded-2xl p-12 my-6 flex-grow flex flex-col justify-center"><h3 id="mega-question-text" class="text-6xl font-bold leading-tight text-center"></h3></div>
+                <div id="mega-options" class="grid grid-cols-2 gap-6"></div>
+                <div class="w-full bg-black/20 rounded-full h-4 mt-6"><div id="timer-bar" class="h-4 rounded-full"></div></div>
+            </div>
+            <div class="col-span-4 glass-card rounded-2xl p-6"><h2 class="text-3xl font-bold text-center mb-4">Live Rankings</h2><div id="full-rankings" class="space-y-3 overflow-y-auto max-h-[85vh]"></div></div>
+        </div>
+        <div id="results-section" class="hidden flex items-center justify-center min-h-screen">
+            <div class="glass-card rounded-3xl p-16 text-center"><h2 class="text-6xl font-black mb-12">Final Results!</h2><div id="final-podium" class="flex justify-center items-end gap-6"></div></div>
+        </div>
+    </div>
+
+    <script>
+        let socket; let timerInterval = null; let currentScores = {};
+        document.addEventListener('DOMContentLoaded', initSocket);
+
+        function initSocket() {
+            socket = io();
+            socket.on('state', updateLobby);
+            socket.on('roundStarted', (data) => { showScreen('quiz-section'); displayQuestion(data); });
+            socket.on('questionChanged', (data) => displayQuestion(data));
+            socket.on('scoresUpdated', (data) => updateFullRankings(data.players));
+            socket.on('roundEnded', (data) => { showScreen('results-section'); updateFinalPodium(data.players); });
+        }
+        
+        document.getElementById('projector-room-code').addEventListener('input', e => e.target.value = e.target.value.toUpperCase());
+        function connectToRoom() {
+            const code = document.getElementById('projector-room-code').value.trim();
+            if (!code) return;
+            socket.emit('projectorJoin', { code });
+            document.getElementById('connection-section').classList.add('hidden');
+            document.getElementById('game-view').classList.remove('hidden');
+            document.getElementById('display-room-code').textContent = code;
+        }
+
+        function showScreen(screenId) {
+            ['waiting-section', 'quiz-section', 'results-section'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function updateLobby(roomState) {
+            if (roomState.roundActive) showScreen('quiz-section');
+            const lobby = document.getElementById('lobby-players');
+            lobby.innerHTML = '';
+            Object.values(roomState.players || {}).forEach(p => lobby.innerHTML += `<div class="text-center p-2"><div class="text-4xl">${p.avatar}</div><div class="font-semibold text-sm">${p.name}</div></div>`);
+        }
+        
+        function displayQuestion({ question, idx, timer }) {
+            document.getElementById('question-content').classList.remove('question-enter');
+            void document.getElementById('question-content').offsetWidth; // Trigger reflow
+            document.getElementById('question-content').classList.add('question-enter');
+
+            document.getElementById('current-q-num').textContent = idx + 1;
+            document.getElementById('total-q-num').textContent = question.totalQuestions || 0;
+            document.getElementById('mega-question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('mega-options');
+            optionsContainer.innerHTML = '';
+            question.options.forEach((option, i) => {
+                optionsContainer.innerHTML += `<div class="glass-card p-6 rounded-xl text-2xl font-bold flex items-center gap-4"><div class="bg-black/30 w-12 h-12 rounded-lg flex items-center justify-center">${String.fromCharCode(65 + i)}</div><p>${option}</p></div>`;
+            });
+            startMegaTimer(timer);
+        }
+
+        function updateFullRankings(players) {
+            const rankingsContainer = document.getElementById('full-rankings');
+            rankingsContainer.innerHTML = ''; // Re-render completely to handle re-ordering
+            players.forEach((player, index) => {
+                const old_score = currentScores[player.id] || 0;
+                const new_score = player.score || 0;
+                const score_changed = new_score > old_score;
+                const rankIcon = index === 0 ? '👑' : `#${index + 1}`;
+                
+                rankingsContainer.innerHTML += `<div class="leaderboard-item flex items-center justify-between p-3 rounded-xl ${score_changed ? 'score-change' : ''}"><div class="flex items-center gap-3"><div class="text-xl font-bold w-10">${rankIcon}</div><div class="text-3xl">${player.avatar}</div><div class="font-bold text-lg">${player.name}</div></div><div class="text-2xl font-black">${new_score}</div></div>`;
+            });
+            // Update current scores for next comparison
+            players.forEach(p => currentScores[p.id] = p.score);
+        }
+
+        function updateFinalPodium(players) {
+            const podium = document.getElementById('final-podium');
+            const top3 = players.slice(0, 3);
+            const order = [1, 0, 2];
+            order.forEach(pos => {
+                if (pos >= top3.length) return;
+                const p = top3[pos];
+                podium.innerHTML += `<div class="text-center p-8 ${pos === 0 ? 'self-start' : ''}"><div class="text-7xl mb-4">${pos === 0 ? '👑' : (pos === 1 ? '🥈' : '🥉')}</div><div class="text-6xl">${p.avatar}</div><h3 class="text-3xl font-bold mt-4">${p.name}</h3><p class="text-5xl font-black text-yellow-300">${p.score}</p></div>`;
+            });
+        }
+
+        function startMegaTimer(seconds) {
+            clearInterval(timerInterval);
+            let timer = seconds;
+            const timerDisplay = document.getElementById('timer-display');
+            const timerBar = document.getElementById('timer-bar');
+            
+            timerInterval = setInterval(() => {
+                timerDisplay.textContent = timer;
+                timerBar.style.width = `${(timer / seconds) * 100}%`;
+                if (timer <= 0) clearInterval(timerInterval);
+                timer--;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎯 Player - QuizMaster Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --pastel-pink: #FFB3D9; --pastel-blue: #B3D9FF; --pastel-green: #B3FFD9; --pastel-yellow: #FFD9B3; }
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--pastel-green) 50%, var(--pastel-yellow) 100%); background-size: 400% 400%; animation: gradientShift 18s ease infinite; min-height: 100vh; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .glass-card { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); }
+        .answer-button:hover:not(:disabled) { transform: translateY(-5px); }
+        .answer-button.selected { background-color: #8b5cf6; color: white; transform: scale(1.05); }
+        .avatar-selector span { cursor: pointer; transition: transform 0.2s; } .avatar-selector span:hover, .avatar-selector span.selected { transform: scale(1.5); }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-6">
+        <div id="join-section" class="max-w-md mx-auto">
+            <div class="glass-card rounded-3xl p-8 text-center"><h2 class="text-3xl font-bold mb-6">Join Quiz</h2><div class="space-y-4"><input type="text" id="player-name" placeholder="Enter your name" class="w-full p-4 rounded-xl bg-white/20 text-center"><input type="text" id="room-code" placeholder="Room Code" class="w-full p-4 rounded-xl bg-white/20 text-center" maxlength="6"><p class="font-medium">Choose your avatar:</p><div id="avatar-selector" class="flex justify-center space-x-4 text-3xl"><span>🚀</span><span>🎯</span><span>👑</span><span>💡</span><span>🏆</span></div><button onclick="joinRoom()" class="w-full bg-purple-500 text-white font-bold p-4 rounded-xl text-lg">🎯 Join Quiz</button></div></div>
+        </div>
+        <div id="game-section" class="hidden">
+            <div id="player-info" class="glass-card rounded-3xl p-4 mb-6 flex justify-between items-center"><div class="flex items-center space-x-4"><div id="player-avatar" class="w-12 h-12 rounded-full bg-pink-400 flex items-center justify-center text-2xl"></div><h3 id="player-name-display" class="text-xl font-bold"></h3></div><div class="text-right"><div id="player-score" class="text-3xl font-bold text-purple-600">0</div><div id="player-rank" class="font-bold">#-</div></div></div>
+            <div id="game-view"></div>
+        </div>
+    </div>
+    <script>
+        let socket; let playerId = null; let roomCode = null; let selectedAvatar = '👤';
+        const gameView = document.getElementById('game-view');
+        document.addEventListener('DOMContentLoaded', initSocket);
+
+        function initSocket() {
+            socket = io();
+            socket.on('joinedAck', (data) => {
+                playerId = data.id; roomCode = data.code;
+                document.getElementById('join-section').classList.add('hidden');
+                document.getElementById('game-section').classList.remove('hidden');
+                gameView.innerHTML = `<div class="glass-card rounded-3xl p-12 text-center"><h2 class="text-4xl font-bold">You're in! Get ready...</h2></div>`;
+            });
+            socket.on('joinRejected', (data) => alert(data?.message || 'Failed to join.'));
+            socket.on('kicked', () => { alert('You have been removed.'); window.location.reload(); });
+            socket.on('roundStarted', (data) => displayQuestion(data.question, data.idx));
+            socket.on('questionChanged', (data) => displayQuestion(data.question, data.idx));
+            socket.on('scoresUpdated', (data) => updatePlayerStats(data.players));
+            socket.on('roundEnded', (data) => {
+                updatePlayerStats(data.players);
+                gameView.innerHTML = `<div class="glass-card rounded-3xl p-12 text-center"><h2 class="text-4xl font-bold">Quiz Complete!</h2><p class="text-2xl mt-4">Great job!</p></div>`;
+            });
+        }
+
+        document.getElementById('avatar-selector').addEventListener('click', (e) => {
+            if(e.target.tagName === 'SPAN') {
+                document.querySelectorAll('#avatar-selector span').forEach(s => s.classList.remove('selected'));
+                e.target.classList.add('selected');
+                selectedAvatar = e.target.textContent;
+            }
+        });
+        document.getElementById('room-code').addEventListener('input', e => e.target.value = e.target.value.toUpperCase());
+
+        function joinRoom() {
+            const name = document.getElementById('player-name').value.trim();
+            const code = document.getElementById('room-code').value.trim().toUpperCase();
+            if (!name || !code) return;
+            document.getElementById('player-avatar').textContent = selectedAvatar;
+            document.getElementById('player-name-display').textContent = name;
+            socket.emit('playerJoin', { code, name, avatar: selectedAvatar });
+        }
+
+        function displayQuestion(question) {
+            let optionsHTML = question.options.map((option, i) => 
+                `<button onclick="selectAnswer(${i}, this)" class="answer-button w-full p-4 bg-white/20 rounded-xl text-left font-medium transition-transform">${option}</button>`
+            ).join('');
+            gameView.innerHTML = `<div class="glass-card rounded-3xl p-8"><h2 class="text-2xl font-bold text-center mb-8">${question.question}</h2><div class="grid grid-cols-2 gap-4">${optionsHTML}</div></div>`;
+        }
+
+        function selectAnswer(answerIndex) {
+            socket.emit('submitAnswer', { code: roomCode, answer: answerIndex });
+            gameView.innerHTML = `<div class="glass-card rounded-3xl p-12 text-center"><h2 class="text-3xl font-bold">Answer locked in! Get ready...</h2></div>`;
+        }
+
+        function updatePlayerStats(sortedPlayers) {
+            const myIndex = sortedPlayers.findIndex(p => p.id === playerId);
+            if (myIndex !== -1) {
+                document.getElementById('player-score').textContent = sortedPlayers[myIndex].score || 0;
+                document.getElementById('player-rank').textContent = `Rank #${myIndex + 1}`;
+            }
+        }
+    </script>
+</body>
+</html>

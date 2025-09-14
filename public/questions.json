@@ -1,0 +1,387 @@
+{
+  "Class 6": [
+    {
+      "question": "Which is the smallest planet in the solar system?",
+      "options": ["Mars", "Venus", "Mercury", "Pluto"],
+      "correct": 2
+    },
+    {
+      "question": "What is the national fruit of India?",
+      "options": ["Orange", "Mango", "Apple", "Banana"],
+      "correct": 1
+    },
+    {
+      "question": "Who invented the airplane?",
+      "options": ["Alexander Graham Bell", "Leonardo da Vinci", "Sir Frank Whittle", "Wright brothers"],
+      "correct": 3
+    },
+    {
+      "question": "Which continent is known as the “Dark Continent”?",
+      "options": ["Asia", "Africa", "Europe", "South America"],
+      "correct": 1
+    },
+    {
+      "question": "Name the world’s largest land animal.",
+      "options": ["Blue Whale", "African Elephant", "Giraffe", "Hippopotamus"],
+      "correct": 1
+    },
+    {
+      "question": "How many spokes are there in the Ashoka Chakra?",
+      "options": ["12", "24", "32", "16"],
+      "correct": 1
+    },
+    {
+      "question": "Which festival is known as the “Festival of Colors”?",
+      "options": ["Diwali", "Holi", "Eid", "Navratri"],
+      "correct": 1
+    },
+    {
+      "question": "Name the Indian state famous for Dal Lake.",
+      "options": ["Punjab", "Kerala", "Jammu & Kashmir", "Himachal Pradesh"],
+      "correct": 2
+    },
+    {
+      "question": "What is the largest island in the world?",
+      "options": ["Greenland", "New Guinea", "Borneo", "Madagascar"],
+      "correct": 0
+    },
+    {
+      "question": "Who was the first Indian to win an Olympic gold medal in an individual event?",
+      "options": ["Milkha Singh", "Karnam Malleswari", "Abhinav Bindra", "Rajyavardhan Singh Rathore"],
+      "correct": 2
+    },
+    {
+      "question": "Which is the longest river in the world?",
+      "options": ["Amazon", "Nile", "Yangtze", "Mississippi"],
+      "correct": 1
+    },
+    {
+      "question": "What is the currency of the United Kingdom?",
+      "options": ["Pound Sterling", "Euro", "Dollar", "Rupee"],
+      "correct": 0
+    },
+    {
+      "question": "Name the planet known as the “Morning Star.”",
+      "options": ["Mercury", "Venus", "Mars", "Jupiter"],
+      "correct": 1
+    },
+    {
+      "question": "Which Indian state is known as the “Land of Five Rivers”?",
+      "options": ["Punjab", "Haryana", "Rajasthan", "Bihar"],
+      "correct": 0
+    },
+    {
+      "question": "Who is the author of Panchatantra?",
+      "options": ["Valmiki", "Kalidasa", "Bhartrihari", "Vishnu Sharma"],
+      "correct": 3
+    }
+  ],
+  "Class 7": [
+    {
+      "question": "Which country is called the Land of the Rising Sun?",
+      "options": ["China", "Thailand", "Japan", "South Korea"],
+      "correct": 2
+    },
+    {
+      "question": "Who discovered the law of gravitation?",
+      "options": ["Albert Einstein", "Isaac Newton", "Galileo Galilei", "Niels Bohr"],
+      "correct": 1
+    },
+    {
+      "question": "Name the largest gland in the human body.",
+      "options": ["Pancreas", "Liver", "Thyroid", "Spleen"],
+      "correct": 1
+    },
+    {
+      "question": "Which gas is essential for breathing?",
+      "options": ["Nitrogen", "Carbon Dioxide", "Oxygen", "Hydrogen"],
+      "correct": 2
+    },
+    {
+      "question": "Which bird lays the largest egg?",
+      "options": ["Emu", "Ostrich", "Albatross", "Peacock"],
+      "correct": 1
+    },
+    {
+      "question": "Name the author of the Harry Potter series.",
+      "options": ["J.K. Rowling", "C.S. Lewis", "Roald Dahl", "Enid Blyton"],
+      "correct": 0
+    },
+    {
+      "question": "Which is the longest wall in the world?",
+      "options": ["Great Wall of China", "Berlin Wall", "Hadrian's Wall", "Western Wall"],
+      "correct": 0
+    },
+    {
+      "question": "What is the freezing point of water in Celsius?",
+      "options": ["10°C", "0°C", "5°C", "-5°C"],
+      "correct": 1
+    },
+    {
+      "question": "Which is the fastest bird in the world?",
+      "options": ["Peregrine Falcon", "Golden Eagle", "Albatross", "Sparrow"],
+      "correct": 0
+    },
+    {
+      "question": "What is the chemical formula of table salt?",
+      "options": ["KCl", "NaCl", "CaCl2", "MgSO4"],
+      "correct": 1
+    },
+    {
+      "question": "Which Indian city is known as the “City of Pearls”?",
+      "options": ["Hyderabad", "Mumbai", "Bengaluru", "Chennai"],
+      "correct": 0
+    },
+    {
+      "question": "Name the festival celebrated as the New Year in Assam.",
+      "options": ["Bihu", "Pongal", "Onam", "Holi"],
+      "correct": 0
+    },
+    {
+      "question": "Who is called the “Nightingale of India”?",
+      "options": ["Lata Mangeshkar", "Sarojini Naidu", "Asha Bhosle", "Kishori Amonkar"],
+      "correct": 1
+    },
+    {
+      "question": "Which is the national tree of India?",
+      "options": ["Peepal Tree", "Banyan Tree", "Neem Tree", "Mango Tree"],
+      "correct": 1
+    },
+    {
+      "question": "Name the gas used to fill electric bulbs.",
+      "options": ["Neon", "Argon", "Helium", "Krypton"],
+      "correct": 1
+    }
+  ],
+  "Class 8": [
+    {
+      "question": "Who is known as the “Flying Sikh of India”?",
+      "options": ["Milkha Singh", "P. T. Usha", "Usain Bolt", "Hima Das"],
+      "correct": 0
+    },
+    {
+      "question": "What is the study of plants called?",
+      "options": ["Ecology", "Botany", "Zoology", "Biology"],
+      "correct": 1
+    },
+    {
+      "question": "Which is the largest plateau in the world?",
+      "options": ["Tibetan Plateau", "Deccan Plateau", "Colorado Plateau", "Altiplano"],
+      "correct": 0
+    },
+    {
+      "question": "Who invented the telephone?",
+      "options": ["Alexander Graham Bell", "Thomas Edison", "Nikola Tesla", "Guglielmo Marconi"],
+      "correct": 0
+    },
+    {
+      "question": "Which is the largest ocean on Earth?",
+      "options": ["Atlantic Ocean", "Pacific Ocean", "Indian Ocean", "Arctic Ocean"],
+      "correct": 1
+    },
+    {
+      "question": "Name the first Indian woman to climb Mount Everest.",
+      "options": ["Bachendri Pal", "Santosh Yadav", "Arunima Sinha", "Premlata Agarwal"],
+      "correct": 0
+    },
+    {
+      "question": "What is the national game of Japan?",
+      "options": ["Baseball", "Sumo Wrestling", "Tennis", "Karate"],
+      "correct": 1
+    },
+    {
+      "question": "Who is called the “Father of Computers”?",
+      "options": ["Charles Babbage", "Alan Turing", "John von Neumann", "Tim Berners-Lee"],
+      "correct": 0
+    },
+    {
+      "question": "What is the currency of China?",
+      "options": ["Yen", "Yuan/Renminbi", "Dollar", "Won"],
+      "correct": 1
+    },
+    {
+      "question": "Which gas do plants absorb during photosynthesis?",
+      "options": ["Oxygen", "Carbon Dioxide", "Nitrogen", "Hydrogen"],
+      "correct": 1
+    },
+    {
+      "question": "What is the capital of France?",
+      "options": ["Paris", "Madrid", "Rome", "Berlin"],
+      "correct": 0
+    },
+    {
+      "question": "Name the author of the Ramayana.",
+      "options": ["Tulsidas", "Valmiki", "Vishnu Sharma", "Kalki"],
+      "correct": 1
+    },
+    {
+      "question": "Which river is called the “Sorrow of Bihar”?",
+      "options": ["Ganges", "Kosi River", "Yamuna", "Brahmaputra"],
+      "correct": 1
+    },
+    {
+      "question": "Who discovered electricity with the kite experiment?",
+      "options": ["Benjamin Franklin", "Thomas Edison", "Alessandro Volta", "Michael Faraday"],
+      "correct": 0
+    },
+    {
+      "question": "Which metal is liquid at room temperature?",
+      "options": ["Lead", "Mercury", "Gallium", "Sodium"],
+      "correct": 1
+    }
+  ],
+  "Class 9": [
+    {
+      "question": "Who gave the theory of relativity?",
+      "options": ["Isaac Newton", "Albert Einstein", "Galileo Galilei", "Max Planck"],
+      "correct": 1
+    },
+    {
+      "question": "Which is the hottest planet in our solar system?",
+      "options": ["Mercury", "Venus", "Mars", "Jupiter"],
+      "correct": 1
+    },
+    {
+      "question": "Who is known as the Missile Man of India?",
+      "options": ["Dr. A. P. J. Abdul Kalam", "Homi Bhabha", "Vikram Sarabhai", "Satish Dhawan"],
+      "correct": 0
+    },
+    {
+      "question": "Name the first Indian woman to win a Grand Slam title in tennis.",
+      "options": ["Sania Mirza", "P. V. Sindhu", "Saina Nehwal", "Aparna Popat"],
+      "correct": 0
+    },
+    {
+      "question": "Which is the largest railway station in India?",
+      "options": ["Howrah Junction", "New Delhi", "Chhatrapati Shivaji Terminus", "Mumbai Central"],
+      "correct": 0
+    },
+    {
+      "question": "Who is known as the Father of Genetics?",
+      "options": ["Gregor Mendel", "Charles Darwin", "Louis Pasteur", "Thomas Hunt Morgan"],
+      "correct": 0
+    },
+    {
+      "question": "Which country hosted the first modern Olympic Games?",
+      "options": ["Greece", "France", "United Kingdom", "United States"],
+      "correct": 0
+    },
+    {
+      "question": "Name the first Asian to receive the Nobel Prize.",
+      "options": ["Rabindranath Tagore", "C. V. Raman", "Mother Teresa", "Amartya Sen"],
+      "correct": 0
+    },
+    {
+      "question": "Which vitamin is known as the sunshine vitamin?",
+      "options": ["Vitamin C", "Vitamin D", "Vitamin A", "Vitamin B12"],
+      "correct": 1
+    },
+    {
+      "question": "What is the chemical name of quicklime?",
+      "options": ["Calcium Oxide", "Calcium Hydroxide", "Calcium Carbonate", "Magnesium Oxide"],
+      "correct": 0
+    },
+    {
+      "question": "Who wrote the book The Wealth of Nations?",
+      "options": ["Adam Smith", "Karl Marx", "John Locke", "David Ricardo"],
+      "correct": 0
+    },
+    {
+      "question": "Which is the largest freshwater lake in India?",
+      "options": ["Vembanad Lake", "Wular Lake", "Chilika Lake", "Loktak Lake"],
+      "correct": 1
+    },
+    {
+      "question": "Who invented the periodic table?",
+      "options": ["Dmitri Mendeleev", "John Dalton", "Antoine Lavoisier", "Niels Bohr"],
+      "correct": 0
+    },
+    {
+      "question": "Which Indian scientist is known for rocket development in ISRO before becoming President?",
+      "options": ["Dr. A. P. J. Abdul Kalam", "Dr. Homi Bhabha", "Dr. Vikram Sarabhai", "Dr. Satish Dhawan"],
+      "correct": 0
+    },
+    {
+      "question": "What is the hardest substance in the human body?",
+      "options": ["Bone", "Tooth enamel", "Cartilage", "Dentin"],
+      "correct": 1
+    }
+  ],
+  "Class 10": [
+    {
+      "question": "Who was the first woman Prime Minister of the world?",
+      "options": ["Indira Gandhi", "Sirimavo Bandaranaike", "Margaret Thatcher", "Golda Meir"],
+      "correct": 1
+    },
+    {
+      "question": "Name the largest dam in India.",
+      "options": ["Tehri Dam", "Bhakra Nangal Dam", "Sardar Sarovar Dam", "Hirakud Dam"],
+      "correct": 1
+    },
+    {
+      "question": "Which is the smallest ocean in the world?",
+      "options": ["Indian Ocean", "Arctic Ocean", "Southern Ocean", "Atlantic Ocean"],
+      "correct": 1
+    },
+    {
+      "question": "Who gave the slogan 'Give me blood and I will give you freedom'?",
+      "options": ["Mahatma Gandhi", "Subhas Chandra Bose", "Jawaharlal Nehru", "Lokmanya Tilak"],
+      "correct": 1
+    },
+    {
+      "question": "Which country is known as the Land of Maple Leaf?",
+      "options": ["Canada", "Norway", "Sweden", "Finland"],
+      "correct": 0
+    },
+    {
+      "question": "Name the first Indian woman to win a gold medal at the Asian Games in athletics.",
+      "options": ["P. T. Usha", "Kamaljeet Sandhu", "Anju Bobby George", "Hima Das"],
+      "correct": 1
+    },
+    {
+      "question": "What is the chemical formula of sulfuric acid?",
+      "options": ["HCl", "H2SO4", "HNO3", "H2CO3"],
+      "correct": 1
+    },
+    {
+      "question": "Who invented the steam engine?",
+      "options": ["George Stephenson", "Thomas Newcomen", "James Watt", "Richard Trevithick"],
+      "correct": 2
+    },
+    {
+      "question": "What is the capital of Saudi Arabia?",
+      "options": ["Jeddah", "Riyadh", "Mecca", "Dammam"],
+      "correct": 1
+    },
+    {
+      "question": "Who is the author of Gitanjali?",
+      "options": ["Bankim Chandra Chatterjee", "Rabindranath Tagore", "Sarojini Naidu", "Munshi Premchand"],
+      "correct": 1
+    },
+    {
+      "question": "Which is the fastest rotating planet in the solar system?",
+      "options": ["Saturn", "Jupiter", "Earth", "Neptune"],
+      "correct": 1
+    },
+    {
+      "question": "Name the deepest point in the ocean.",
+      "options": ["Mariana Trench", "Tonga Trench", "Puerto Rico Trench", "Java Trench"],
+      "correct": 0
+    },
+    {
+      "question": "Who discovered X-rays?",
+      "options": ["Wilhelm Roentgen", "Marie Curie", "Louis Pasteur", "Joseph Priestley"],
+      "correct": 0
+    },
+    {
+      "question": "What is the national sport of Canada?",
+      "options": ["Ice Hockey", "Lacrosse", "Ice Hockey and Lacrosse", "Cricket"],
+      "correct": 2
+    },
+    {
+      "question": "Which Indian state produces the most tea?",
+      "options": ["Assam", "West Bengal", "Kerala", "Tamil Nadu"],
+      "correct": 0
+    }
+  ]
+}

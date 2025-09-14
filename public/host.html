@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 Host Dashboard - QuizMaster Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --pastel-pink: #FFB3D9; --pastel-blue: #B3D9FF; --pastel-green: #B3FFD9; --pastel-yellow: #FFD9B3; --pastel-purple: #D9B3FF; }
+        * { font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, var(--pastel-purple) 0%, var(--pastel-pink) 50%, var(--pastel-blue) 100%); background-size: 400% 400%; animation: gradientShift 20s ease infinite; min-height: 100vh; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .glass-card { background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); }
+        .control-button { transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .control-button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2); }
+        .player-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(45deg, var(--pastel-pink), var(--pastel-purple)); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: white; }
+    </style>
+</head>
+<body>
+    <nav class="glass-card mx-4 mt-4 rounded-3xl p-4 flex justify-between items-center">
+        <div class="flex items-center space-x-4"><div class="text-3xl">👑</div><div><h1 class="text-2xl font-bold text-gray-800">Host Dashboard</h1></div></div>
+        <div id="room-info" class="hidden text-right"><p class="font-bold text-gray-800 text-2xl" id="room-code-display">----</p><p class="text-sm text-gray-600">Room Code</p></div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-6">
+        <div id="create-room-section" class="grid md:grid-cols-2 gap-8">
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">1. Select Quiz</h2>
+                <select id="quiz-selector" class="w-full px-6 py-4 rounded-2xl bg-white/20 text-gray-800 font-medium text-lg"><option disabled selected>Loading Quizzes...</option></select>
+            </div>
+            <div class="glass-card rounded-3xl p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">2. Set Timer</h2>
+                <input type="range" id="timer-slider" min="3" max="20" value="7" class="w-full h-3 bg-white/30 rounded-lg appearance-none cursor-pointer">
+                <div class="text-center text-5xl font-bold text-gray-800 mt-4"><span id="timer-value">7</span>s</div>
+            </div>
+            <div class="md:col-span-2">
+                <button onclick="createRoom()" id="create-room-btn" class="control-button w-full bg-purple-500 text-white font-bold py-4 rounded-2xl text-xl">🚀 Create Room & Get Code</button>
+            </div>
+        </div>
+        
+        <div id="game-dashboard" class="hidden">
+             <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-card rounded-3xl p-6 text-center"><h3 class="text-lg">Players</h3><div class="text-5xl font-bold text-purple-600" id="player-count">0</div></div>
+                <div class="glass-card rounded-3xl p-6 text-center"><h3 class="text-lg">Progress</h3><div class="text-5xl font-bold text-green-600"><span id="current-question">0</span>/<span id="total-questions">0</span></div></div>
+                <div class="glass-card rounded-3xl p-6"><button onclick="startQuiz()" id="start-quiz-btn" class="control-button w-full h-full bg-green-500 text-white font-bold text-2xl rounded-2xl disabled:opacity-50">▶️ START QUIZ</button></div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="glass-card rounded-3xl p-6"><h3 class="text-xl font-bold mb-6">👥 Connected Players</h3><div id="players-list" class="space-y-3 max-h-80 overflow-y-auto pr-2"></div></div>
+                <div class="glass-card rounded-3xl p-6"><h3 class="text-xl font-bold mb-6">🏆 Live Leaderboard</h3><div id="leaderboard-list" class="space-y-3 max-h-80 overflow-y-auto pr-2"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let socket; let roomCode = null; let totalQuestions = 0;
+        document.addEventListener('DOMContentLoaded', () => { initSocket(); fetchQuizzes(); });
+
+        function initSocket() {
+            socket = io();
+            socket.on('roomCreated', (data) => {
+                roomCode = data.code; totalQuestions = data.totalQuestions || 0;
+                document.getElementById('room-code-display').textContent = roomCode;
+                document.getElementById('total-questions').textContent = totalQuestions;
+                document.getElementById('create-room-section').classList.add('hidden');
+                document.getElementById('game-dashboard').classList.remove('hidden');
+                document.getElementById('room-info').classList.remove('hidden');
+            });
+            socket.on('state', (roomState) => updateUI(roomState));
+            socket.on('roundStarted', () => document.getElementById('start-quiz-btn').disabled = true);
+        }
+        
+        async function fetchQuizzes() {
+            try {
+                const response = await fetch('/api/quizzes');
+                const quizNames = await response.json();
+                const selector = document.getElementById('quiz-selector');
+                selector.innerHTML = '';
+                quizNames.forEach(name => selector.innerHTML += `<option value="${name}">${name}</option>`);
+            } catch (error) { console.error('Failed to fetch quizzes:', error); }
+        }
+
+        document.getElementById('timer-slider').addEventListener('input', (e) => {
+            document.getElementById('timer-value').textContent = e.target.value;
+        });
+
+        function createRoom() {
+            const quizName = document.getElementById('quiz-selector').value;
+            const timer = document.getElementById('timer-slider').value;
+            if (!quizName) return;
+            socket.emit('createRoom', { quizName, timer: parseInt(timer) });
+        }
+
+        function startQuiz() { if (roomCode) socket.emit('startQuiz', { code: roomCode }); }
+        function kickPlayer(playerId) { if (roomCode) socket.emit('kickPlayer', { code: roomCode, playerId }); }
+
+        function updateUI(roomState) {
+            const playerCount = Object.keys(roomState.players || {}).length;
+            document.getElementById('player-count').textContent = playerCount;
+            const currentQ = roomState.roundActive ? roomState.currentQuestionIndex + 1 : 0;
+            document.getElementById('current-question').textContent = currentQ;
+            updatePlayersList(roomState.players || {});
+            const sortedPlayers = Object.values(roomState.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+            updateLeaderboard(sortedPlayers);
+        }
+
+        function updatePlayersList(players) {
+            const list = document.getElementById('players-list');
+            list.innerHTML = '';
+            Object.values(players).forEach(player => {
+                list.innerHTML += `<div class="flex items-center justify-between p-3 bg-white/20 rounded-xl"><div class="flex items-center space-x-3"><div class="player-avatar">${player.avatar}</div><div class="font-semibold">${player.name}</div></div><button onclick="kickPlayer('${player.id}')" class="text-red-500 font-bold px-2 text-xl">&times;</button></div>`;
+            });
+        }
+
+        function updateLeaderboard(players) {
+            const list = document.getElementById('leaderboard-list');
+            list.innerHTML = '';
+            players.forEach((player, index) => {
+                const rankIcon = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `#${index + 1}`;
+                const streak = player.streak >= 3 ? `<span class="text-orange-500 font-bold ml-2">🔥</span>` : '';
+                list.innerHTML += `<div class="flex items-center justify-between p-3 bg-white/20 rounded-xl"><div class="flex items-center space-x-3"><div class="text-xl w-8 text-center">${rankIcon}</div><div class="font-semibold">${player.name}${streak}</div></div><div class="text-xl font-bold">${player.score || 0}</div></div>`;
+            });
+        }
+    </script>
+</body>
+</html>
